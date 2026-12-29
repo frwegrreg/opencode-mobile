@@ -27,6 +27,23 @@ jobs:
           sh scripts/ensure-project.sh
           xcodebuild -resolvePackageDependencies -project OpenCode.xcodeproj -scheme OpenCode
 
+      - name: Patch ShareSender for Xcode 26.6
+        working-directory: ios
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("OpenCode/System/Share/ShareSender.swift")
+          s = p.read_text()
+          old = ("    let candidates = server.candidateURLs.filter { $0 != server.url }\n"
+                 "    let transport = transport\n"
+                 "    let server = server\n")
+          new = ("    let transport = transport\n"
+                 "    let server = server\n"
+                 "    let candidates = server.candidateURLs.filter { $0 != server.url }\n")
+          assert old in s, "pattern not found"
+          p.write_text(s.replace(old, new, 1))
+          PY
+
       - name: Archive (unsigned)
         working-directory: ios
         run: |
