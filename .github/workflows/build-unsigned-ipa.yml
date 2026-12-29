@@ -23,7 +23,9 @@ jobs:
       - name: Generate project and resolve packages
         working-directory: ios
         run: |
-          sh ci_scripts/ci_post_clone.sh
+          defaults write com.apple.dt.Xcode IDESkipMacroFingerprintValidation -bool YES
+          sh scripts/ensure-project.sh
+          xcodebuild -resolvePackageDependencies -project OpenCode.xcodeproj -scheme OpenCode
 
       - name: Archive (unsigned)
         working-directory: ios
